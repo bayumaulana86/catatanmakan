@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catatan Kas Makan - PT Jasa Raharja (Divisi STK-Urusan Data)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f9ff;
+    color: #1e293b;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ===== LAYOUT ===== */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 230px;
+    min-width: 230px;
+    background: linear-gradient(180deg, #0c4a6e 0%, #075985 60%, #0369a1 100%);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 10;
+  }
+  .sidebar-logo {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .sidebar-logo .brand-icon {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 10px;
+    color: #7dd3fc;
+  }
+  .sidebar-logo .app-title {
+    font-size: 12px; font-weight: 700;
+    color: #ffffff; line-height: 1.4;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .sidebar-logo .app-sub {
+    font-size: 11px; color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+  .sidebar-logo .app-sub2 {
+    font-size: 10.5px; color: rgba(255,255,255,0.5);
+  }
+  .sidebar-logo .operator {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .sidebar-logo .operator i { font-size: 16px; color: #7dd3fc; }
+  .sidebar-logo .operator .op-name { font-size: 11.5px; color: #e0f2fe; font-weight: 600; }
+  .sidebar-logo .operator .op-role { font-size: 10px; color: rgba(255,255,255,0.5); }
+
+  .nav-section {
+    padding: 14px 16px 4px;
+    font-size: 9.5px; color: rgba(255,255,255,0.4);
+    font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active {
+    background: rgba(255,255,255,0.13);
+    color: #fff;
+    border-left-color: #38bdf8;
+    font-weight: 600;
+  }
+  .nav-item i { font-size: 17px; }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 10px; color: rgba(255,255,255,0.35);
+    text-align: center;
+  }
+
+  /* ===== MAIN ===== */
+  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; background: #f0f9ff; }
+
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid #e0f2fe;
+    padding: 13px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 5;
+    box-shadow: 0 1px 4px rgba(3,105,161,0.07);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .topbar-left i { font-size: 20px; color: #0369a1; }
+  .topbar-title { font-size: 15px; font-weight: 700; color: #0c4a6e; }
+  .topbar-right { display: flex; align-items: center; gap: 6px; }
+  .topbar-date {
+    font-size: 12px; color: #64748b;
+    background: #f0f9ff; padding: 5px 12px;
+    border-radius: 20px; border: 1px solid #bae6fd;
+  }
+
+  .content { padding: 20px 24px; flex: 1; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== SCORECARD ===== */
+  .scorecard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .scorecard {
+    background: #fff;
+    border: 1px solid #e0f2fe;
+    border-radius: 14px;
+    padding: 16px;
+    position: relative; overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .scorecard:hover { box-shadow: 0 4px 16px rgba(3,105,161,0.1); }
+  .scorecard::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .sc-blue::before { background: #0369a1; }
+  .sc-green::before { background: #16a34a; }
+  .sc-amber::before { background: #d97706; }
+  .sc-red::before { background: #dc2626; }
+  .scorecard .sc-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 10px;
+  }
+  .sc-blue .sc-icon { background: #e0f2fe; color: #0369a1; }
+  .sc-green .sc-icon { background: #dcfce7; color: #16a34a; }
+  .sc-amber .sc-icon { background: #fef3c7; color: #d97706; }
+  .sc-red .sc-icon { background: #fee2e2; color: #dc2626; }
+  .scorecard .sc-val {
+    font-size: 20px; font-weight: 700; margin-bottom: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sc-blue .sc-val { color: #0c4a6e; }
+  .sc-green .sc-val { color: #166534; }
+  .sc-amber .sc-val { color: #92400e; }
+  .sc-red .sc-val { color: #991b1b; }
+  .scorecard .sc-lbl { font-size: 11.5px; color: #64748b; }
+
+  /* ===== CARD BOX ===== */
+  .card-box {
+    background: #fff;
+    border: 1px solid #e0f2fe;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .card-box-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #e0f2fe;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f8fcff;
+  }
+  .card-box-header h3 {
+    font-size: 14px; font-weight: 700; color: #0c4a6e;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-box-header h3 i { font-size: 17px; color: #0369a1; }
+
+  /* ===== TABLE ===== */
+  table.dt {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  table.dt th {
+    padding: 9px 14px;
+    text-align: left; font-size: 11px; font-weight: 700;
+    color: #64748b; background: #f8fcff; text-transform: uppercase; letter-spacing: 0.4px;
+    border-bottom: 1px solid #e0f2fe; white-space: nowrap;
+  }
+  table.dt td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #f1f9ff;
+    vertical-align: middle;
+  }
+  table.dt tr:last-child td { border-bottom: none; }
+  table.dt tbody tr:hover td { background: #f0f9ff; }
+
+  /* ===== BADGES ===== */
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 700;
+  }
+  .badge-aman { background: #dcfce7; color: #15803d; }
+  .badge-menipis { background: #fef3c7; color: #b45309; }
+  .badge-habis { background: #fee2e2; color: #b91c1c; }
+  .badge-belum { background: #f1f5f9; color: #64748b; }
+  .badge-sarapan { background: #fef3c7; color: #92400e; }
+  .badge-siang { background: #e0f2fe; color: #0c4a6e; }
+
+  /* ===== FORM ===== */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 700; color: #475569; }
+  .form-group input, .form-group select, .form-group textarea {
+    font-size: 13px; padding: 8px 12px;
+    border: 1.5px solid #cbd5e1; border-radius: 8px;
+    background: #fff; color: #1e293b; width: 100%;
+    font-family: inherit; transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: #0369a1;
+    box-shadow: 0 0 0 3px rgba(3,105,161,0.08);
+  }
+  .form-group input[readonly] { background: #f8fafc; cursor: pointer; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 8px 18px; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .btn-primary { background: #0369a1; color: #fff; }
+  .btn-primary:hover { background: #0284c7; box-shadow: 0 2px 8px rgba(3,105,161,0.3); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-icon {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 7px; padding: 5px 9px;
+    cursor: pointer; color: #64748b; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: inherit; font-size: 13px; transition: all 0.15s;
+  }
+  .btn-icon:hover { background: #e2e8f0; color: #1e293b; }
+  .btn-icon.danger { color: #b91c1c; background: #fff0f0; border-color: #fca5a5; }
+  .btn-icon.danger:hover { background: #fee2e2; }
+  .btn-edit { color: #0369a1; background: #e0f2fe; border-color: #bae6fd; }
+  .btn-edit:hover { background: #bae6fd; }
+
+  /* ===== FILTER ROW ===== */
+  .filter-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    align-items: center; margin-bottom: 14px;
+    background: #fff; padding: 12px 16px;
+    border-radius: 12px; border: 1px solid #e0f2fe;
+  }
+  .filter-row label { font-size: 12px; font-weight: 600; color: #475569; }
+  .filter-row input, .filter-row select {
+    font-size: 12.5px; padding: 6px 10px;
+    border: 1.5px solid #cbd5e1; border-radius: 7px;
+    background: #fff; color: #1e293b; font-family: inherit;
+  }
+  .filter-row input:focus, .filter-row select:focus {
+    outline: none; border-color: #0369a1;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: #94a3b8; font-size: 13px;
+  }
+  .empty-state i { font-size: 36px; display: block; margin: 0 auto 8px; opacity: 0.4; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar-wrap {
+    background: #e0f2fe; border-radius: 20px; height: 6px;
+    width: 100px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 20px;
+    background: #0369a1; transition: width 0.3s;
+  }
+
+  /* ===== CALENDAR ===== */
+  .cal-overlay {
+    display: none; position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 9999; background: rgba(0,0,0,0.35);
+    align-items: center; justify-content: center;
+  }
+  .cal-overlay.show { display: flex; }
+  .cal-popup {
+    background: #fff; border-radius: 16px;
+    border: 1px solid #e0f2fe;
+    padding: 18px; width: 300px;
+    box-shadow: 0 8px 32px rgba(3,105,161,0.18);
+  }
+  .cal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cal-header .cal-month-label { font-size: 15px; font-weight: 700; color: #0c4a6e; }
+  .cal-nav {
+    background: #f0f9ff; border: 1px solid #bae6fd;
+    border-radius: 7px; padding: 5px 10px;
+    cursor: pointer; font-size: 14px; color: #0369a1;
+    display: flex; align-items: center;
+  }
+  .cal-nav:hover { background: #e0f2fe; }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7,1fr); gap: 2px;
+  }
+  .cal-day-name {
+    text-align: center; font-size: 10px; font-weight: 700;
+    color: #0369a1; padding: 5px 0;
+    text-transform: uppercase;
+  }
+  .cal-day {
+    text-align: center; font-size: 12.5px;
+    padding: 6px 2px; border-radius: 7px;
+    cursor: pointer; border: none;
+    background: none; color: #1e293b; font-family: inherit;
+    transition: all 0.12s;
+  }
+  .cal-day:hover { background: #e0f2fe; color: #0369a1; }
+  .cal-day.today { background: #0369a1; color: #fff; font-weight: 700; }
+  .cal-day.selected { background: #0284c7; color: #fff; font-weight: 700; }
+  .cal-day.other-month { color: #cbd5e1; }
+  .cal-day.empty { cursor: default; pointer-events: none; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none; position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 9998; background: rgba(0,0,0,0.35);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 16px;
+    border: 1px solid #e0f2fe; padding: 22px; width: 360px;
+    box-shadow: 0 8px 32px rgba(3,105,161,0.18);
+  }
+  .modal-title {
+    font-size: 16px; font-weight: 700; color: #0c4a6e;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .modal-title i { font-size: 20px; color: #0369a1; }
+
+  /* ===== CHART ===== */
+  .chart-wrap { padding: 16px 18px; }
+  .section-desc { font-size: 13px; color: #64748b; margin-bottom: 14px; }
+
+  /* ===== ALERT / TOAST ===== */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #0c4a6e; color: #fff;
+    padding: 12px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 99999; opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success i { color: #4ade80; }
+  #toast.error { background: #991b1b; }
+  #toast.error i { color: #fca5a5; }
+
+  /* ===== PAGE HEADER ===== */
+  .page-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; margin-bottom: 16px;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .page-header h2 { font-size: 18px; font-weight: 700; color: #0c4a6e; }
+  .page-header p { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #7dd3fc; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .sidebar { width: 180px; min-width: 180px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .scorecard-grid { grid-template-columns: 1fr 1fr; }
+    .content { padding: 14px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand-icon"><i class="ti ti-building-bank"></i></div>
+      <div class="app-title">Catatan Kas Makan</div>
+      <div class="app-sub">PT Jasa Raharja</div>
+      <div class="app-sub2">Divisi STK-Urusan Data</div>
+      <div class="operator">
+        <i class="ti ti-user-circle"></i>
+        <div>
+          <div class="op-name">Adis Pratama</div>
+          <div class="op-role">Juru Layan Kantor</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">Utama</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </div>
+
+    <div class="nav-section">Manajemen</div>
+    <div class="nav-item" onclick="showPage('deposit',this)">
+      <i class="ti ti-wallet"></i> Deposit
+    </div>
+    <div class="nav-item" onclick="showPage('transaksi',this)">
+      <i class="ti ti-receipt"></i> Catat Transaksi
+    </div>
+    <div class="nav-item" onclick="showPage('menu-makanan',this)">
+      <i class="ti ti-tools-kitchen-2"></i> Menu Makanan
+    </div>
+
+    <div class="nav-section">Laporan</div>
+    <div class="nav-item" onclick="showPage('ringkasan',this)">
+      <i class="ti ti-chart-bar"></i> Ringkasan
+    </div>
+    <div class="nav-item" onclick="showPage('riwayat',this)">
+      <i class="ti ti-list"></i> Riwayat Transaksi
+    </div>
+
+    <div class="sidebar-footer">
+      &copy; 2025 PT Jasa Raharja<br>Divisi STK-Urusan Data
+    </div>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <i class="ti ti-tools-kitchen-2" id="topbar-icon"></i>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="today-date"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ==================== DASHBOARD ==================== -->
+      <div class="page active" id="page-dashboard">
+        <div class="scorecard-grid" id="scorecards"></div>
+        <div class="card-box">
+          <div class="card-box-header">
+            <h3><i class="ti ti-users"></i> Status Deposit Karyawan</h3>
+            <button class="btn btn-primary btn-sm" onclick="showPage('deposit', document.querySelectorAll('.nav-item')[1])">
+              <i class="ti ti-pencil"></i> Kelola Deposit
+            </button>
+          </div>
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>#</th><th>Nama</th><th>Jabatan</th>
+                <th>Deposit</th><th>Terpakai</th><th>Sisa</th>
+                <th>Progres</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dash-deposit-table"></tbody>
+          </table>
+        </div>
+        <div class="card-box">
+          <div class="card-box-header">
+            <h3><i class="ti ti-clock"></i> Transaksi Hari Ini</h3>
+            <button class="btn btn-primary btn-sm" onclick="showPage('transaksi', document.querySelectorAll('.nav-item')[2])">
+              <i class="ti ti-plus"></i> Catat Baru
+            </button>
+          </div>
+          <table class="dt">
+            <thead>
+              <tr><th>Waktu</th><th>Nama</th><th>Jenis</th><th>Menu</th><th>Jumlah</th></tr>
+            </thead>
+            <tbody id="dash-today-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== DEPOSIT ==================== -->
+      <div class="page" id="page-deposit">
+        <div class="page-header">
+          <div>
+            <h2>Kelola Deposit</h2>
+            <p>Klik ikon pensil untuk mengisi atau mengubah nominal deposit tiap karyawan.</p>
+          </div>
+        </div>
+        <div class="card-box">
+          <div class="card-box-header">
+            <h3><i class="ti ti-wallet"></i> Daftar Deposit Karyawan</h3>
+          </div>
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>#</th><th>Nama</th><th>Jabatan</th>
+                <th>Deposit Awal</th><th>Terpakai</th><th>Sisa</th>
+                <th>Progres</th><th>Status</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="deposit-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== TRANSAKSI ==================== -->
+      <div class="page" id="page-transaksi">
+        <div class="page-header">
+          <div>
+            <h2>Catat Transaksi</h2>
+            <p>Catat pembelian sarapan atau makan siang untuk setiap karyawan.</p>
+          </div>
+        </div>
+        <div class="card-box" style="margin-bottom: 16px;">
+          <div class="card-box-header">
+            <h3><i class="ti ti-plus"></i> Transaksi Baru</h3>
+          </div>
+          <div style="padding: 18px;">
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="form-group">
+                <label>Tanggal <span style="color:#dc2626">*</span></label>
+                <div style="position: relative;">
+                  <input type="text" id="trx-date" placeholder="Klik untuk pilih tanggal..." readonly onclick="openCalendar()" style="cursor: pointer; padding-right: 36px;">
+                  <i class="ti ti-calendar" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#0369a1;font-size:16px;pointer-events:none;"></i>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Jenis Makan <span style="color:#dc2626">*</span></label>
+                <select id="trx-jenis" onchange="onJenisChange()">
+                  <option value="">-- Pilih Jenis --</option>
+                  <option value="Sarapan">🌅 Sarapan</option>
+                  <option value="Makan Siang">☀️ Makan Siang</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nama Karyawan <span style="color:#dc2626">*</span></label>
+                <select id="trx-nama" onchange="onNamaChange()">
+                  <option value="">-- Pilih Karyawan --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Menu Makanan <span style="color:#dc2626">*</span></label>
+                <select id="trx-menu" onchange="onMenuChange()">
+                  <option value="">-- Pilih Menu --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Jumlah (Rp) <span style="color:#dc2626">*</span></label>
+                <input type="number" id="trx-jumlah" placeholder="0" min="0" step="500">
+              </div>
+              <div class="form-group">
+                <label>Catatan (opsional)</label>
+                <input type="text" id="trx-catatan" placeholder="Catatan tambahan...">
+              </div>
+            </div>
+            <!-- Info sisa deposit -->
+            <div id="trx-info" style="display:none; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#0c4a6e;">
+              <i class="ti ti-info-circle" style="color:#0369a1"></i>
+              <span id="trx-info-text"></span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary" onclick="simpanTrx()">
+                <i class="ti ti-device-floppy"></i> Simpan Transaksi
+              </button>
+              <button class="btn btn-secondary" onclick="resetTrx()">
+                <i class="ti ti-refresh"></i> Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MENU MAKANAN ==================== -->
+      <div class="page" id="page-menu-makanan">
+        <div class="page-header">
+          <div>
+            <h2>Menu Makanan</h2>
+            <p>Kelola daftar menu yang tersedia untuk sarapan dan makan siang.</p>
+          </div>
+        </div>
+        <div class="card-box" style="margin-bottom: 16px;">
+          <div class="card-box-header">
+            <h3><i class="ti ti-plus"></i> Tambah Menu Baru</h3>
+          </div>
+          <div style="padding: 18px;">
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="form-group">
+                <label>Nama Menu <span style="color:#dc2626">*</span></label>
+                <input type="text" id="menu-nama" placeholder="Contoh: Nasi Uduk, Soto Ayam...">
+              </div>
+              <div class="form-group">
+                <label>Kategori</label>
+                <select id="menu-kategori">
+                  <option value="Sarapan">🌅 Sarapan</option>
+                  <option value="Makan Siang">☀️ Makan Siang</option>
+                  <option value="Keduanya">🍽️ Keduanya</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Harga Estimasi (Rp)</label>
+                <input type="number" id="menu-harga" placeholder="0" min="0" step="500">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="tambahMenu()">
+              <i class="ti ti-plus"></i> Tambah Menu
+            </button>
+          </div>
+        </div>
+        <div class="card-box">
+          <div class="card-box-header">
+            <h3><i class="ti ti-list"></i> Daftar Menu Makanan</h3>
+            <span id="menu-count" style="font-size:12px;color:#64748b;font-weight:600;"></span>
+          </div>
+          <table class="dt">
+            <thead>
+              <tr><th>#</th><th>Nama Menu</th><th>Kategori</th><th>Harga Estimasi</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="menu-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== RINGKASAN ==================== -->
+      <div class="page" id="page-ringkasan">
+        <div class="page-header">
+          <div>
+            <h2>Ringkasan & Grafik</h2>
+            <p>Visualisasi pengeluaran per karyawan dan rekap harian.</p>
+          </div>
+        </div>
+        <div class="card-box" style="margin-bottom: 16px;">
+          <div class="card-box-header">
+            <h3><i class="ti ti-chart-bar"></i> Pengeluaran Per Karyawan — Hari Ini</h3>
+          </div>
+          <div class="chart-wrap">
+            <div style="position:relative;width:100%;height:280px;">
+              <canvas id="chart-hari-ini" role="img" aria-label="Grafik pengeluaran per karyawan hari ini">Belum ada data transaksi hari ini.</canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card-box">
+          <div class="card-box-header">
+            <h3><i class="ti ti-calendar-stats"></i> Rekap Pengeluaran — 7 Hari Terakhir</h3>
+          </div>
+          <div class="chart-wrap">
+            <div style="position:relative;width:100%;height:220px;">
+              <canvas id="chart-harian" role="img" aria-label="Grafik rekap pengeluaran harian 7 hari terakhir">Belum ada data.</canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card-box">
+          <div class="card-box-header">
+            <h3><i class="ti ti-pie-chart"></i> Distribusi Pengeluaran Per Menu — Hari Ini</h3>
+          </div>
+          <div class="chart-wrap" style="display:flex;justify-content:center;">
+            <div style="position:relative;width:260px;height:260px;">
+              <canvas id="chart-menu" role="img" aria-label="Grafik distribusi menu hari ini">Belum ada data.</canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== RIWAYAT ==================== -->
+      <div class="page" id="page-riwayat">
+        <div class="page-header">
+          <div>
+            <h2>Riwayat Transaksi</h2>
+            <p>Semua catatan transaksi, bisa difilter dan dihapus.</p>
+          </div>
+        </div>
+        <div class="filter-row">
+          <label>Filter:</label>
+          <select id="filter-nama" onchange="renderRiwayat()">
+            <option value="">Semua Karyawan</option>
+          </select>
+          <select id="filter-jenis" onchange="renderRiwayat()">
+            <option value="">Semua Jenis</option>
+            <option value="Sarapan">Sarapan</option>
+            <option value="Makan Siang">Makan Siang</option>
+          </select>
+          <input type="date" id="filter-tgl" onchange="renderRiwayat()" title="Filter tanggal">
+          <button class="btn btn-secondary btn-sm" onclick="resetFilter()">
+            <i class="ti ti-x"></i> Reset
+          </button>
+        </div>
+        <div class="card-box">
+          <div class="card-box-header">
+            <h3><i class="ti ti-list"></i> Daftar Transaksi</h3>
+            <span id="riwayat-count" style="font-size:12px;color:#64748b;font-weight:600;"></span>
+          </div>
+          <table class="dt">
+            <thead>
+              <tr>
+                <th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Menu</th>
+                <th>Jumlah</th><th>Catatan</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="riwayat-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===== CALENDAR POPUP ===== -->
+<div class="cal-overlay" id="cal-overlay" onclick="if(event.target===this)closeCalendar()">
+  <div class="cal-popup">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="calPrevMonth()"><i class="ti ti-chevron-left"></i></button>
+      <span class="cal-month-label" id="cal-month-label"></span>
+      <button class="cal-nav" onclick="calNextMonth()"><i class="ti ti-chevron-right"></i></button>
+    </div>
+    <div class="cal-grid" id="cal-grid">
+      <div class="cal-day-name">Min</div>
+      <div class="cal-day-name">Sen</div>
+      <div class="cal-day-name">Sel</div>
+      <div class="cal-day-name">Rab</div>
+      <div class="cal-day-name">Kam</div>
+      <div class="cal-day-name">Jum</div>
+      <div class="cal-day-name">Sab</div>
+    </div>
+    <div id="cal-days-container" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:2px;"></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+      <button class="btn btn-secondary btn-sm" onclick="selectDate(todayStr())">
+        <i class="ti ti-calendar-event"></i> Hari Ini
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="closeCalendar()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL DEPOSIT ===== -->
+<div class="modal-overlay" id="deposit-modal" onclick="if(event.target===this)closeDepositModal()">
+  <div class="modal-box">
+    <div class="modal-title">
+      <i class="ti ti-wallet"></i>
+      Edit Deposit — <span id="modal-nama-label" style="color:#0369a1;"></span>
+    </div>
+    <div class="form-group" style="margin-bottom: 14px;">
+      <label>Nominal Deposit (Rp)</label>
+      <input type="number" id="modal-deposit-val" min="0" step="5000" placeholder="Masukkan nominal deposit...">
+    </div>
+    <div id="modal-info" style="font-size:12.5px;color:#64748b;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="saveDeposit()">
+        <i class="ti ti-check"></i> Simpan
+      </button>
+      <button class="btn btn-secondary" onclick="closeDepositModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"><i class="ti ti-check-circle"></i><span id="toast-msg"></span></div>
+
+<script>
+/* =============================================
+   DATA
+   ============================================= */
+const KARYAWAN = [
+  { nama: "Arief Prabawa Putra", jabatan: "Kepala Urusan" },
+  { nama: "Rifki Fauzia", jabatan: "Kepala Seksi" },
+  { nama: "Intania", jabatan: "Kepala Seksi" },
+  { nama: "Bayu Maulana", jabatan: "Staf" },
+  { nama: "Iwan Prasetya Nugroho", jabatan: "Staf" },
+  { nama: "Respati Irfan Alrasyid Sartavie", jabatan: "Staf" },
+  { nama: "Narendra Wijayanto", jabatan: "Staf" },
+  { nama: "Aldi Maulana Kartawiria", jabatan: "Staf" },
+  { nama: "Dwinta Ayu Pramita", jabatan: "Staf" },
+  { nama: "Ishak Novianus Hendrianto", jabatan: "Staf" },
+  { nama: "Ratih Binadari", jabatan: "Staf" },
+  { nama: "Farhan Binar Sentanu", jabatan: "Staf" },
+  { nama: "Rizky Pangaribuan", jabatan: "Staf" },
+  { nama: "Dany Aryanto", jabatan: "Staf" },
+  { nama: "Siska Puji Rahayu", jabatan: "Staf" },
+  { nama: "Shalehuddin Sandhy Iswanto", jabatan: "Staf" },
+  { nama: "Rynda Deasi Indrasari", jabatan: "Staf" },
+  { nama: "Yohanes Baptista Indra Kurniadi", jabatan: "Staf" }
+];
+
+// In-memory state
+let deposits = {};
+let transaksi = [];
+let menus = [
+  { id: 1, nama: "Nasi Uduk", kategori: "Sarapan", harga: 15000 },
+  { id: 2, nama: "Lontong Sayur", kategori: "Sarapan", harga: 12000 },
+  { id: 3, nama: "Bubur Ayam", kategori: "Sarapan", harga: 13000 },
+  { id: 4, nama: "Roti + Telur", kategori: "Sarapan", harga: 10000 },
+  { id: 5, nama: "Nasi Padang", kategori: "Makan Siang", harga: 25000 },
+  { id: 6, nama: "Soto Ayam", kategori: "Makan Siang", harga: 20000 },
+  { id: 7, nama: "Nasi Warteg", kategori: "Makan Siang", harga: 18000 },
+  { id: 8, nama: "Mie Ayam", kategori: "Makan Siang", harga: 18000 },
+  { id: 9, nama: "Bakso", kategori: "Keduanya", harga: 18000 },
+  { id: 10, nama: "Nasi Goreng", kategori: "Keduanya", harga: 20000 }
+];
+let menuNextId = 200;
+
+// Init deposits
+KARYAWAN.forEach(k => deposits[k.nama] = 0);
+
+// Load from localStorage if available
+function loadStorage() {
+  try {
+    const d = localStorage.getItem('jrDeposits');
+    const t = localStorage.getItem('jrTransaksi');
+    const m = localStorage.getItem('jrMenus');
+    if (d) deposits = JSON.parse(d);
+    if (t) transaksi = JSON.parse(t);
+    if (m) { menus = JSON.parse(m); menuNextId = Math.max(...menus.map(x => x.id), 200) + 1; }
+  } catch(e) {}
+}
+function saveStorage() {
+  try {
+    localStorage.setItem('jrDeposits', JSON.stringify(deposits));
+    localStorage.setItem('jrTransaksi', JSON.stringify(transaksi));
+    localStorage.setItem('jrMenus', JSON.stringify(menus));
+  } catch(e) {}
+}
+loadStorage();
+
+/* =============================================
+   HELPERS
+   ============================================= */
+const today = new Date();
+function todayStr() { return today.toISOString().slice(0, 10); }
+function rp(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+function getDeposit(nama) { return deposits[nama] || 0; }
+function getTerpakai(nama) { return transaksi.filter(t => t.nama === nama).reduce((s, t) => s + t.jumlah, 0); }
+function getSisa(nama) { return getDeposit(nama) - getTerpakai(nama); }
+function getStatus(nama) {
+  const dep = getDeposit(nama);
+  if (dep === 0) return { text: 'Belum Isi', cls: 'badge-belum' };
+  const sisa = getSisa(nama);
+  if (sisa <= 0) return { text: 'Habis', cls: 'badge-habis' };
+  if (sisa < dep * 0.25) return { text: 'Menipis', cls: 'badge-menipis' };
+  return { text: 'Aman', cls: 'badge-aman' };
+}
+function getPct(nama) {
+  const dep = getDeposit(nama);
+  if (!dep) return 0;
+  return Math.min(100, Math.max(0, Math.round((getSisa(nama) / dep) * 100)));
+}
+function pctColor(pct) {
+  if (pct > 50) return '#16a34a';
+  if (pct > 25) return '#d97706';
+  return '#dc2626';
+}
+function formatDate(str) {
+  if (!str) return '-';
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+}
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  const ic = el.querySelector('i');
+  el.className = type === 'error' ? 'error' : '';
+  ic.className = type === 'error' ? 'ti ti-alert-circle' : 'ti ti-check-circle';
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* =============================================
+   DEPOSIT MODAL
+   ============================================= */
+let editingNama = null;
+function openDepositModal(nama) {
+  editingNama = nama;
+  document.getElementById('modal-nama-label').textContent = nama.split(' ').slice(0, 2).join(' ');
+  document.getElementById('modal-deposit-val').value = getDeposit(nama) || '';
+  const terpakai = getTerpakai(nama);
+  document.getElementById('modal-info').innerHTML = terpakai > 0
+    ? `<i class="ti ti-info-circle" style="color:#0369a1"></i> Sudah terpakai: <strong>${rp(terpakai)}</strong>. Deposit baru harus ≥ jumlah terpakai.`
+    : '';
+  document.getElementById('deposit-modal').classList.add('show');
+  setTimeout(() => document.getElementById('modal-deposit-val').focus(), 100);
+}
+function closeDepositModal() { document.getElementById('deposit-modal').classList.remove('show'); }
+function saveDeposit() {
+  const v = parseInt(document.getElementById('modal-deposit-val').value) || 0;
+  const terpakai = getTerpakai(editingNama);
+  if (v < terpakai) { toast('Deposit tidak boleh kurang dari yang sudah terpakai (' + rp(terpakai) + ')', 'error'); return; }
+  deposits[editingNama] = v;
+  saveStorage();
+  closeDepositModal();
+  renderAll();
+  toast('Deposit ' + editingNama.split(' ')[0] + ' berhasil diperbarui!');
+}
+document.getElementById('modal-deposit-val').addEventListener('keydown', e => { if(e.key==='Enter') saveDeposit(); });
+
+/* =============================================
+   CALENDAR
+   ============================================= */
+const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let calDate = new Date(today);
+
+function openCalendar() {
+  calDate = new Date(today);
+  document.getElementById('cal-overlay').classList.add('show');
+  renderCalendar();
+}
+function closeCalendar() { document.getElementById('cal-overlay').classList.remove('show'); }
+function calPrevMonth() { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); }
+function calNextMonth() { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); }
+
+function renderCalendar() {
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  document.getElementById('cal-month-label').textContent = MONTHS_ID[m] + ' ' + y;
+  const firstDay = new Date(y, m, 1).getDay();
+  const lastDay = new Date(y, m + 1, 0).getDate();
+  const prevLast = new Date(y, m, 0).getDate();
+  const sel = document.getElementById('trx-date').value;
+  const tStr = todayStr();
+  let html = '';
+
+  for (let i = firstDay - 1; i >= 0; i--) {
+    html += `<button class="cal-day other-month" style="pointer-events:none;">${prevLast - i}</button>`;
+  }
+  for (let d = 1; d <= lastDay; d++) {
+    const ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    let cls = 'cal-day';
+    if (ds === tStr) cls += ' today';
+    else if (ds === sel) cls += ' selected';
+    html += `<button class="${cls}" onclick="selectDate('${ds}')">${d}</button>`;
+  }
+  // fill remaining
+  const total = firstDay + lastDay;
+  const nextDays = (7 - (total % 7)) % 7;
+  for (let d = 1; d <= nextDays; d++) {
+    html += `<button class="cal-day other-month" style="pointer-events:none;">${d}</button>`;
+  }
+  document.getElementById('cal-days-container').innerHTML = html;
+}
+
+function selectDate(ds) {
+  document.getElementById('trx-date').value = ds;
+  closeCalendar();
+}
+
+/* =============================================
+   TRANSAKSI
+   ============================================= */
+function onJenisChange() {
+  populateMenuSelect();
+}
+function onNamaChange() {
+  const nama = document.getElementById('trx-nama').value;
+  if (nama) {
+    const sisa = getSisa(nama);
+    const dep = getDeposit(nama);
+    const infoEl = document.getElementById('trx-info');
+    const infoTxt = document.getElementById('trx-info-text');
+    if (dep === 0) {
+      infoEl.style.display = 'block';
+      infoTxt.innerHTML = `<strong>${nama.split(' ')[0]}</strong> belum memiliki deposit. Silakan isi deposit terlebih dahulu.`;
+      infoEl.style.borderColor = '#fca5a5';
+    } else {
+      infoEl.style.display = 'block';
+      infoEl.style.borderColor = sisa < dep * 0.25 ? '#fca5a5' : '#bae6fd';
+      infoTxt.innerHTML = `Sisa deposit <strong>${nama.split(' ')[0]}</strong>: <strong style="color:${pctColor(getPct(nama))}">${rp(sisa)}</strong> dari ${rp(dep)}`;
+    }
+  } else {
+    document.getElementById('trx-info').style.display = 'none';
+  }
+}
+function onMenuChange() {
+  const menuNama = document.getElementById('trx-menu').value;
+  const found = menus.find(m => m.nama === menuNama);
+  if (found) document.getElementById('trx-jumlah').value = found.harga;
+}
+function simpanTrx() {
+  const date = document.getElementById('trx-date').value;
+  const jenis = document.getElementById('trx-jenis').value;
+  const nama = document.getElementById('trx-nama').value;
+  const menu = document.getElementById('trx-menu').value;
+  const jumlah = parseInt(document.getElementById('trx-jumlah').value) || 0;
+  const catatan = document.getElementById('trx-catatan').value.trim();
+
+  if (!date) { toast('Pilih tanggal terlebih dahulu!', 'error'); return; }
+  if (!jenis) { toast('Pilih jenis makan!', 'error'); return; }
+  if (!nama) { toast('Pilih nama karyawan!', 'error'); return; }
+  if (!menu) { toast('Pilih menu makanan!', 'error'); return; }
+  if (!jumlah || jumlah <= 0) { toast('Masukkan jumlah yang valid!', 'error'); return; }
+  if (getDeposit(nama) === 0) { toast('Deposit ' + nama.split(' ')[0] + ' belum diisi!', 'error'); return; }
+  if (getSisa(nama) < jumlah) {
+    toast('Sisa deposit ' + nama.split(' ')[0] + ' tidak mencukupi! Sisa: ' + rp(getSisa(nama)), 'error'); return;
+  }
+
+  transaksi.unshift({
+    id: Date.now(),
+    date, jenis, nama, menu, jumlah, catatan,
+    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  });
+  saveStorage();
+  resetTrx();
+  renderAll();
+  toast('Transaksi berhasil dicatat!');
+}
+function resetTrx() {
+  document.getElementById('trx-date').value = '';
+  document.getElementById('trx-jenis').value = '';
+  document.getElementById('trx-nama').value = '';
+  document.getElementById('trx-menu').value = '';
+  document.getElementById('trx-jumlah').value = '';
+  document.getElementById('trx-catatan').value = '';
+  document.getElementById('trx-info').style.display = 'none';
+  populateMenuSelect();
+}
+function hapusTrx(id) {
+  if (!confirm('Hapus transaksi ini? Tindakan tidak dapat dibatalkan.')) return;
+  transaksi = transaksi.filter(t => t.id !== id);
+  saveStorage();
+  renderAll();
+  toast('Transaksi berhasil dihapus.');
+}
+
+/* =============================================
+   MENU MAKANAN
+   ============================================= */
+function tambahMenu() {
+  const nama = document.getElementById('menu-nama').value.trim();
+  const kategori = document.getElementById('menu-kategori').value;
+  const harga = parseInt(document.getElementById('menu-harga').value) || 0;
+  if (!nama) { toast('Nama menu tidak boleh kosong!', 'error'); return; }
+  if (menus.find(m => m.nama.toLowerCase() === nama.toLowerCase())) { toast('Menu dengan nama ini sudah ada!', 'error'); return; }
+  menus.push({ id: menuNextId++, nama, kategori, harga });
+  document.getElementById('menu-nama').value = '';
+  document.getElementById('menu-harga').value = '';
+  saveStorage();
+  renderAll();
+  toast('Menu "' + nama + '" berhasil ditambahkan!');
+}
+function hapusMenu(id) {
+  const menu = menus.find(m => m.id === id);
+  if (!menu) return;
+  if (!confirm('Hapus menu "' + menu.nama + '"?')) return;
+  menus = menus.filter(m => m.id !== id);
+  saveStorage();
+  renderAll();
+  toast('Menu berhasil dihapus.');
+}
+
+/* =============================================
+   POPULATE SELECTS
+   ============================================= */
+function populateSelects() {
+  const s = document.getElementById('trx-nama');
+  const cur = s.value;
+  s.innerHTML = '<option value="">-- Pilih Karyawan --</option>';
+  KARYAWAN.forEach(k => {
+    const sisa = getSisa(k.nama);
+    const dep = getDeposit(k.nama);
+    const label = dep === 0 ? k.nama + ' (Belum isi)' : k.nama + ' [Sisa: ' + rp(sisa) + ']';
+    s.innerHTML += `<option value="${k.nama}">${label}</option>`;
+  });
+  if (cur) s.value = cur;
+
+  const fn = document.getElementById('filter-nama');
+  const fnCur = fn.value;
+  fn.innerHTML = '<option value="">Semua Karyawan</option>';
+  KARYAWAN.forEach(k => fn.innerHTML += `<option value="${k.nama}">${k.nama}</option>`);
+  if (fnCur) fn.value = fnCur;
+}
+
+function populateMenuSelect() {
+  const s = document.getElementById('trx-menu');
+  const jenis = document.getElementById('trx-jenis').value;
+  const cur = s.value;
+  s.innerHTML = '<option value="">-- Pilih Menu --</option>';
+  menus
+    .filter(m => !jenis || m.kategori === jenis || m.kategori === 'Keduanya')
+    .forEach(m => {
+      s.innerHTML += `<option value="${m.nama}">${m.nama}${m.harga ? ' (' + rp(m.harga) + ')' : ''}</option>`;
+    });
+  if (cur) s.value = cur;
+}
+
+/* =============================================
+   RENDER TABLES
+   ============================================= */
+function renderDepositRow(k, i, showEdit) {
+  const dep = getDeposit(k.nama);
+  const terpakai = getTerpakai(k.nama);
+  const sisa = getSisa(k.nama);
+  const pct = getPct(k.nama);
+  const status = getStatus(k.nama);
+  const editBtn = showEdit ? `<button class="btn-icon btn-edit btn-sm" onclick="openDepositModal('${k.nama.replace(/'/g,"\\'")}')"><i class="ti ti-pencil"></i> Edit</button>` : '';
+  return `<tr>
+    <td style="color:#94a3b8;font-weight:600">${i + 1}</td>
+    <td style="font-weight:600;color:#0c4a6e">${k.nama}</td>
+    <td><span style="font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 8px;border-radius:10px;">${k.jabatan}</span></td>
+    <td style="font-weight:600">${rp(dep)}</td>
+    <td style="color:#dc2626;font-weight:600">${rp(terpakai)}</td>
+    <td style="font-weight:700;color:${sisa >= 0 ? pctColor(pct) : '#dc2626'}">${rp(Math.max(0, sisa))}</td>
+    <td>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${pct}%;background:${pctColor(pct)}"></div>
+      </div>
+      <div style="font-size:10px;color:#64748b;margin-top:2px">${pct}%</div>
+    </td>
+    <td><span class="badge ${status.cls}">${status.text}</span></td>
+    ${showEdit ? `<td>${editBtn}</td>` : ''}
+  </tr>`;
+}
+
+function renderDashDepositTable() {
+  const tbody = document.getElementById('dash-deposit-table');
+  tbody.innerHTML = KARYAWAN.map((k, i) => renderDepositRow(k, i, false)).join('');
+}
+function renderDepositTable() {
+  const tbody = document.getElementById('deposit-table');
+  tbody.innerHTML = KARYAWAN.map((k, i) => renderDepositRow(k, i, true)).join('');
+}
+
+function renderDashTodayTable() {
+  const todayTrx = transaksi.filter(t => t.date === todayStr());
+  const tbody = document.getElementById('dash-today-table');
+  if (!todayTrx.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state"><i class="ti ti-inbox"></i>Belum ada transaksi hari ini</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = todayTrx.map(t => `<tr>
+    <td style="color:#64748b">${t.time || '-'}</td>
+    <td style="font-weight:600;color:#0c4a6e">${t.nama}</td>
+    <td><span class="badge ${t.jenis === 'Sarapan' ? 'badge-sarapan' : 'badge-siang'}">${t.jenis}</span></td>
+    <td>${t.menu}</td>
+    <td style="font-weight:700;color:#0369a1">${rp(t.jumlah)}</td>
+  </tr>`).join('');
+}
+
+function renderMenuTable() {
+  const tbody = document.getElementById('menu-table');
+  document.getElementById('menu-count').textContent = menus.length + ' menu';
+  if (!menus.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state"><i class="ti ti-inbox"></i>Belum ada menu makanan</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = menus.map((m, i) => `<tr>
+    <td style="color:#94a3b8;font-weight:600">${i + 1}</td>
+    <td style="font-weight:600">${m.nama}</td>
+    <td>
+      <span class="badge ${m.kategori === 'Sarapan' ? 'badge-sarapan' : m.kategori === 'Makan Siang' ? 'badge-siang' : ''}"
+            style="${m.kategori === 'Keduanya' ? 'background:#f0fdf4;color:#15803d;' : ''}">
+        ${m.kategori}
+      </span>
+    </td>
+    <td style="font-weight:600;color:#0369a1">${m.harga ? rp(m.harga) : '-'}</td>
+    <td><button class="btn-icon danger btn-sm" onclick="hapusMenu(${m.id})"><i class="ti ti-trash"></i> Hapus</button></td>
+  </tr>`).join('');
+}
+
+function renderRiwayat() {
+  const fn = document.getElementById('filter-nama').value;
+  const fj = document.getElementById('filter-jenis').value;
+  const ft = document.getElementById('filter-tgl').value;
+  let list = transaksi.filter(t =>
+    (!fn || t.nama === fn) && (!fj || t.jenis === fj) && (!ft || t.date === ft)
+  );
+  document.getElementById('riwayat-count').textContent = list.length + ' transaksi';
+  const tbody = document.getElementById('riwayat-table');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><i class="ti ti-inbox"></i>Tidak ada data transaksi yang sesuai filter</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(t => `<tr>
+    <td style="white-space:nowrap;color:#64748b;font-size:12px">${formatDate(t.date)}<br><span style="color:#94a3b8">${t.time || ''}</span></td>
+    <td style="font-weight:600;color:#0c4a6e">${t.nama}</td>
+    <td><span class="badge ${t.jenis === 'Sarapan' ? 'badge-sarapan' : 'badge-siang'}">${t.jenis}</span></td>
+    <td>${t.menu}</td>
+    <td style="font-weight:700;color:#0369a1">${rp(t.jumlah)}</td>
+    <td style="color:#64748b;font-size:12px">${t.catatan || '-'}</td>
+    <td><button class="btn-icon danger btn-sm" onclick="hapusTrx(${t.id})"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join('');
+}
+
+function resetFilter() {
+  document.getElementById('filter-nama').value = '';
+  document.getElementById('filter-jenis').value = '';
+  document.getElementById('filter-tgl').value = '';
+  renderRiwayat();
+}
+
+/* =============================================
+   SCORECARD
+   ============================================= */
+function renderScoreCards() {
+  const todayTrx = transaksi.filter(t => t.date === todayStr());
+  const totalDeposit = KARYAWAN.reduce((s, k) => s + getDeposit(k.nama), 0);
+  const totalSisa = KARYAWAN.reduce((s, k) => s + Math.max(0, getSisa(k.nama)), 0);
+  const totalHariIni = todayTrx.reduce((s, t) => s + t.jumlah, 0);
+  const totalTrxHariIni = todayTrx.length;
+  const habis = KARYAWAN.filter(k => getDeposit(k.nama) > 0 && getSisa(k.nama) <= 0).length;
+  const menipis = KARYAWAN.filter(k => {
+    const d = getDeposit(k.nama); const s = getSisa(k.nama);
+    return d > 0 && s > 0 && s < d * 0.25;
+  }).length;
+
+  document.getElementById('scorecards').innerHTML = `
+    <div class="scorecard sc-blue">
+      <div class="sc-icon"><i class="ti ti-wallet"></i></div>
+      <div class="sc-val" title="${rp(totalDeposit)}">${rp(totalDeposit)}</div>
+      <div class="sc-lbl">Total Deposit Terkumpul</div>
+    </div>
+    <div class="scorecard sc-green">
+      <div class="sc-icon"><i class="ti ti-piggy-bank"></i></div>
+      <div class="sc-val" title="${rp(totalSisa)}">${rp(totalSisa)}</div>
+      <div class="sc-lbl">Total Sisa Deposit</div>
+    </div>
+    <div class="scorecard sc-amber">
+      <div class="sc-icon"><i class="ti ti-shopping-cart"></i></div>
+      <div class="sc-val">${rp(totalHariIni)}</div>
+      <div class="sc-lbl">Pengeluaran Hari Ini (${totalTrxHariIni} trx)</div>
+    </div>
+    <div class="scorecard sc-red">
+      <div class="sc-icon"><i class="ti ti-alert-triangle"></i></div>
+      <div class="sc-val">${habis} / ${menipis}</div>
+      <div class="sc-lbl">Habis / Menipis</div>
+    </div>
+  `;
+}
+
+/* =============================================
+   CHARTS
+   ============================================= */
+let chartHariIni = null, chartHarian = null, chartMenu = null;
+
+function renderCharts() {
+  // Chart 1: per karyawan hari ini
+  const todayTrx = transaksi.filter(t => t.date === todayStr());
+  const labels1 = KARYAWAN.map(k => k.nama.split(' ')[0]);
+  const data1 = KARYAWAN.map(k => todayTrx.filter(t => t.nama === k.nama).reduce((s, t) => s + t.jumlah, 0));
+
+  if (chartHariIni) chartHariIni.destroy();
+  chartHariIni = new Chart(document.getElementById('chart-hari-ini'), {
+    type: 'bar',
+    data: {
+      labels: labels1,
+      datasets: [{
+        label: 'Pengeluaran (Rp)',
+        data: data1,
+        backgroundColor: data1.map((v, i) => v > 0 ? '#0ea5e9' : '#e0f2fe'),
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { callback: v => 'Rp ' + (v / 1000).toFixed(0) + 'rb', font: { size: 11 } }, grid: { color: 'rgba(3,105,161,0.06)' } },
+        x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Chart 2: 7 hari terakhir
+  const days = [], dayLabels = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    days.push(d.toISOString().slice(0, 10));
+    dayLabels.push(d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }));
+  }
+  const data2 = days.map(d => transaksi.filter(t => t.date === d).reduce((s, t) => s + t.jumlah, 0));
+  const sarapanData = days.map(d => transaksi.filter(t => t.date === d && t.jenis === 'Sarapan').reduce((s, t) => s + t.jumlah, 0));
+  const siangData = days.map(d => transaksi.filter(t => t.date === d && t.jenis === 'Makan Siang').reduce((s, t) => s + t.jumlah, 0));
+
+  if (chartHarian) chartHarian.destroy();
+  chartHarian = new Chart(document.getElementById('chart-harian'), {
+    type: 'bar',
+    data: {
+      labels: dayLabels,
+      datasets: [
+        { label: 'Sarapan', data: sarapanData, backgroundColor: '#fbbf24', borderRadius: 4, stack: 'stacked' },
+        { label: 'Makan Siang', data: siangData, backgroundColor: '#0ea5e9', borderRadius: 4, stack: 'stacked' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true, position: 'top',
+          labels: { boxWidth: 12, font: { size: 12 }, padding: 16 }
+        }
+      },
+      scales: {
+        y: { stacked: true, ticks: { callback: v => 'Rp ' + (v / 1000).toFixed(0) + 'rb', font: { size: 11 } }, grid: { color: 'rgba(3,105,161,0.06)' } },
+        x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Chart 3: distribusi menu hari ini
+  const menuMap = {};
+  todayTrx.forEach(t => { menuMap[t.menu] = (menuMap[t.menu] || 0) + t.jumlah; });
+  const menuLabels = Object.keys(menuMap);
+  const menuData = Object.values(menuMap);
+  const colors = ['#0ea5e9','#38bdf8','#7dd3fc','#bae6fd','#0369a1','#0284c7','#0c4a6e','#075985'];
+
+  if (chartMenu) chartMenu.destroy();
+  if (menuLabels.length > 0) {
+    chartMenu = new Chart(document.getElementById('chart-menu'), {
+      type: 'doughnut',
+      data: {
+        labels: menuLabels,
+        datasets: [{
+          data: menuData,
+          backgroundColor: colors.slice(0, menuLabels.length),
+          borderWidth: 2, borderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 }, padding: 12 } }
+        }
+      }
+    });
+  } else {
+    const ctx = document.getElementById('chart-menu').getContext('2d');
+    ctx.clearRect(0, 0, 260, 260);
+    ctx.font = '13px Segoe UI';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    ctx.fillText('Belum ada data hari ini', 130, 130);
+  }
+}
+
+/* =============================================
+   PAGE NAVIGATION
+   ============================================= */
+const PAGE_META = {
+  dashboard:      { title: 'Dashboard', icon: 'ti-layout-dashboard' },
+  deposit:        { title: 'Kelola Deposit', icon: 'ti-wallet' },
+  transaksi:      { title: 'Catat Transaksi', icon: 'ti-receipt' },
+  'menu-makanan': { title: 'Menu Makanan', icon: 'ti-tools-kitchen-2' },
+  ringkasan:      { title: 'Ringkasan & Grafik', icon: 'ti-chart-bar' },
+  riwayat:        { title: 'Riwayat Transaksi', icon: 'ti-list' }
+};
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const meta = PAGE_META[id] || {};
+  document.getElementById('page-title').textContent = meta.title || id;
+  const icon = document.getElementById('topbar-icon');
+  icon.className = 'ti ' + (meta.icon || 'ti-file');
+  if (id === 'ringkasan') setTimeout(renderCharts, 80);
+}
+
+/* =============================================
+   RENDER ALL
+   ============================================= */
+function renderAll() {
+  renderScoreCards();
+  renderDashDepositTable();
+  renderDashTodayTable();
+  renderDepositTable();
+  renderMenuTable();
+  renderRiwayat();
+  populateSelects();
+  populateMenuSelect();
+  const active = document.querySelector('.page.active');
+  if (active && active.id === 'page-ringkasan') renderCharts();
+}
+
+/* =============================================
+   INIT
+   ============================================= */
+const tDate = document.getElementById('today-date');
+tDate.textContent = today.toLocaleDateString('id-ID', {
+  weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+});
+
+renderAll();
+</script>
+</body>
+</html>
